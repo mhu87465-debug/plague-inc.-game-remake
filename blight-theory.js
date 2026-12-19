@@ -358,7 +358,7 @@ let view = { x: 0, y: 0, k: 1 };
 let sel = -1;            // selected country in info panel
 let mode = 'menu';       // menu | select | pick | play | end
 let speed = 1, paused = false;
-const SPD = [0, 1, 2.5, 5, 10];   // game-time multiplier for 0x..4x
+const SPD = [0, 1, 2.5];   // game-time multiplier for 0x..2x
 let pendingZero = -1;
 let hoverC = -1;
 let setup = { type: 'bacteria', diff: 'normal', name: '' };
@@ -1233,7 +1233,7 @@ function howTo() {
   <h3>Evolve</h3><p>Open <b>Disease</b> to spend DNA. <b>Transmission</b> decides how you spread. <b>Symptoms</b> add infectivity and lethality but make you visible. <b>Abilities</b> help you survive hot and cold climates, resist medicine and slow the cure.</p>
   <h3>Collect bubbles</h3><p>Small orange <b>DNA</b> bubbles drift over infected countries. Click them, press <b>C</b> to collect all, or ignore them for half value. Rare blue <b>cure</b> bubbles set research back.</p>
   <h3>Watch the world</h3><p>Planes and ships carry the plague between countries. When people notice, governments close airports, ports and borders and fund the cure. Staying quiet delays that: with mild symptoms and few deaths, countries may never notice you, and cure research stays at 0%. Severe and lethal symptoms get you noticed. Each country escalates on its own: alert, hygiene and isolation, martial law, then sealed borders, airports and seaports.</p>
-  <h3>Controls</h3><p>Drag to pan, scroll or pinch to zoom, click a country for details. <span class="kb">Space</span> pause, <span class="kb">1</span>–<span class="kb">4</span> speed, <span class="kb">E</span> mutation lab.</p></div>`);
+  <h3>Controls</h3><p>Drag to pan, scroll or pinch to zoom, click a country for details. <span class="kb">Space</span> pause, <span class="kb">1</span>/<span class="kb">2</span> speed, <span class="kb">E</span> mutation lab.</p></div>`);
 }
 function scores() {
   const sc = store.get('scores', []).slice().reverse();
@@ -1328,7 +1328,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (mode === 'play') {
     if (e.key === ' ') { e.preventDefault(); if (!$('evo').classList.contains('hide')) return; setSpeed(paused ? 1 : 0); }
-    else if (e.key === '1') setSpeed(1); else if (e.key === '2') setSpeed(2); else if (e.key === '3') setSpeed(3); else if (e.key === '4') setSpeed(4);
+    else if (e.key === '1') setSpeed(1); else if (e.key === '2') setSpeed(2);
     else if (e.key.toLowerCase() === 'm') toggleSound();
     else if (e.key.toLowerCase() === 'c') collectAll();
     else if (e.key.toLowerCase() === 'e') { $('evo').classList.contains('hide') ? openEvo() : closeEvo(); }

@@ -81,7 +81,7 @@ Repo Settings > Pages > Deploy from branch `main` / root. Then Insert > Embed > 
 - To load assets from a different folder, set `window.BLIGHT_BASE = 'https://host/path/';` before the script tag.
 - Progress is saved to `localStorage`. Sandboxed iframes may block it; the game still plays, it just won't remember progress.
 - Audio starts after the first click (browser autoplay rules). Press `M` to mute.
-- Controls: Space pause, 1-4 speed, C collect DNA, M mute, Esc menu.
+- Controls: Space pause, 1-2 speed, C collect DNA, M mute, Esc menu.
 
 ## Rebuilding
 
