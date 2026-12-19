@@ -1701,8 +1701,19 @@ addEventListener('keydown', e => {
 $('mPlay').onclick = () => { sfx.click(); openSelect(); };
 const HOME_URL = 'https://sites.google.com/view/idkw23232/home';
 function goHome() {
-  try { window.top.location.href = HOME_URL; return; } catch (e) {}
-  const w = window.open(HOME_URL, '_top'); if (!w) window.location.href = HOME_URL;
+  // Sandboxed embeds (Google Sites) may block top navigation silently, so try the top window first,
+  // then fall back to a new tab if this page is still here a moment later.
+  let left = false;
+  addEventListener('pagehide', () => { left = true; }, { once: true });
+  try {
+    const a = document.createElement('a'); a.href = HOME_URL; a.target = '_top'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+  setTimeout(() => {
+    if (left) return;
+    const w = window.open(HOME_URL, '_blank', 'noopener');
+    if (!w) { try { window.top.location.href = HOME_URL; } catch (e) { window.location.href = HOME_URL; } }
+  }, 350);
 }
 $('mHome').onclick = goHome;
 $('mHow').onclick = howTo; $('mScores').onclick = scores; $('mSet').onclick = settingsUI;
