@@ -310,6 +310,7 @@ table.sc th{color:var(--mute);font-weight:500;text-transform:uppercase;font-size
     <h1>Blight<span>Theory</span></h1>
     <div class="sub">Evolve. Spread. Outrun the cure.</div>
     <nav>
+      <button class="btn red hide" id="mCont">Continue</button>
       <button class="btn red" id="mPlay">New game</button>
       <button class="btn" id="mHow">How to play</button>
       <button class="btn" id="mScores">Progress</button>
@@ -1047,7 +1048,7 @@ function checkEnd() {
   if (st.I < 1 && g.day > 1) return finish(false, g.cure.deployed ? 'cure' : 'died');
 }
 function finish(win, why) {
-  G.over = true; mode = 'end'; paused = true;
+  G.over = true; mode = 'end'; paused = true; clearSave();
   const g = G;
   if (win) {
     const sc = store.get('scores', []); sc.push({ t: g.typeId, d: g.diffId, day: g.day, name: g.name, dead: Math.round(g.stats.D) });
@@ -1352,6 +1353,7 @@ function frame(now) {
       G.tickAcc += dt * SPD[speed];
       let n = 0;
       while (G.tickAcc >= DAY_S && n < 14) { G.tickAcc -= DAY_S; step(); n++; updateHud(); }
+      if (n && G.day % 3 === 0) saveGame();
     }
     drawMap(now, dt);
   }
@@ -1532,7 +1534,7 @@ function show(id, on) { $(id).classList.toggle('hide', !on); }
 function toMenu() {
   mode = 'menu'; G = null; paused = false; sel = -1;
   ['select', 'hud', 'map', 'pick', 'pickconf', 'evo', 'end', 'info', 'zoom', 'tip', 'toast'].forEach(x => show(x, false));
-  show('menu', true); show('bg', true);
+  show('menu', true); show('bg', true); refreshContinue();
 }
 function openSelect() {
   mode = 'select'; show('menu', false); show('select', true); renderSelect();
@@ -1567,6 +1569,45 @@ function beginGame(zero) {
   pushNews(`Patient zero identified in ${C[zero].n}`, 'warn');
   fitView(true); updateHud(); sfx.infect();
   if (!settings.seenTip) { settings.seenTip = true; store.set('settings', settings); toast(ic('dna') + '<span>Small <b>DNA</b> bubbles drift over infected countries. Click one, press <b>C</b> to collect all, or ignore them and get half. Open <b>Mutate</b> to evolve. Use 0x to pause and plan.</span>', 12000); }
+}
+/* ---- Saving: one autosave slot per device, kept in this browser's localStorage ---- */
+const SAVE_SKIP = new Set(['type', 'diff', 'P', 'planes', 'ships', 'rings', 'ambient', 'bubbles', '_wasPaused']);
+function hasStorage() { try { localStorage.setItem('pir.t', '1'); localStorage.removeItem('pir.t'); return true; } catch (e) { return false; } }
+function saveGame() {
+  if (mode !== 'play' || !G || G.over) return;
+  const o = {};
+  for (const k of Object.keys(G)) if (!SAVE_SKIP.has(k)) o[k] = G[k];
+  o.news = (G.news || []).slice(-30);
+  const json = JSON.stringify({ v: 1, saved: Date.now(), typeId: G.typeId, diffId: G.diffId, view: { k: view.k, x: view.x, y: view.y }, g: o }, (k, v) => v instanceof Set ? { __set: [...v] } : v);
+  try { localStorage.setItem('pir.save', json); } catch (e) {}
+}
+function readSave() {
+  try {
+    const raw = localStorage.getItem('pir.save'); if (!raw) return null;
+    const d = JSON.parse(raw, (k, v) => v && v.__set ? new Set(v.__set) : v);
+    if (d.v !== 1 || !TYPES[d.typeId] || !DIFFS[d.diffId] || !d.g || !d.g.c || d.g.c.length !== C.length) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function clearSave() { try { localStorage.removeItem('pir.save'); } catch (e) {} }
+function refreshContinue() {
+  const d = readSave(), b = $('mCont');
+  b.classList.toggle('hide', !d);
+  if (d) b.textContent = 'Continue: ' + d.g.name + ', day ' + d.g.day;
+}
+function continueGame() {
+  const d = readSave(); if (!d) { refreshContinue(); return; }
+  G = Object.assign({ planes: [], ships: [], bubbles: [], rings: [], ambient: [] }, d.g, { type: TYPES[d.typeId], diff: DIFFS[d.diffId] });
+  G.owned = G.owned instanceof Set ? G.owned : new Set(G.owned || []);
+  G.ms = G.ms instanceof Set ? G.ms : new Set(G.ms || []);
+  G.webSeen = G.webSeen instanceof Set ? G.webSeen : new Set(G.webSeen || []);
+  G.tickAcc = 0; recalc();
+  mode = 'play'; paused = true; speed = 1; sel = -1; pendingZero = -1;
+  ['menu', 'bg', 'select', 'pick', 'pickconf', 'end', 'info'].forEach(x => show(x, false));
+  map.classList.remove('pick'); show('map', true); show('zoom', true); show('hud', true); $('cinfo').classList.add('hide');
+  $('mutstack').innerHTML = ''; tickerQ = []; tickerBusy = false; $('tmsg').getAnimations().forEach(a => a.cancel()); $('tmsg').textContent = '';
+  fitView(true); updateHud(); sfx.click();
+  toast(ic('dna') + '<span>Welcome back. Your outbreak is paused on day ' + G.day + '. Press <b>1x</b> to continue.</span>', 6000);
 }
 function showEnd(win, why) {
   const g = G; if (!g) return;
@@ -1610,7 +1651,7 @@ function pauseMenu() {
   $('pmHome').onclick = goHome;
   $('pmRes').onclick = () => { show('info', false); paused = was; G._wasPaused = undefined; updateHud(); };
   $('pmSet').onclick = settingsUI;
-  $('pmQuit').onclick = () => { show('info', false); G._wasPaused = undefined; toMenu(); };
+  $('pmQuit').onclick = () => { show('info', false); G._wasPaused = undefined; clearSave(); toMenu(); };
   G._wasPaused = was;
 }
 
@@ -1701,6 +1742,11 @@ addEventListener('keydown', e => {
 
 /* wiring */
 $('mPlay').onclick = () => { sfx.click(); openSelect(); };
+$('mCont').onclick = continueGame;
+addEventListener('pagehide', saveGame);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+refreshContinue();
+if (!hasStorage()) { const f = document.querySelector('#menu .foot'); if (f) f.textContent += ' Saving is unavailable in this browser, so progress will not be kept.'; }
 const HOME_URL = 'https://sites.google.com/view/idkw23232/home';
 function goHome() {
   // Sandboxed embeds (Google Sites) may block top navigation silently, so try the top window first,
