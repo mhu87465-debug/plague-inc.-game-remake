@@ -710,7 +710,7 @@ const FLAVOR_DEAD = [
 /* ============================================================
    Game state
    ============================================================ */
-const DAY_S = .85;       // real seconds per game day at 1x
+const DAY_S = 1.7;        // real seconds per game day at 1x
 const START_DATE = new Date(2026, 0, 1);
 let G = null;            // current game
 let view = { x: 0, y: 0, k: 1 };
@@ -851,7 +851,7 @@ function step() {
       s.infFrac = s.I / pop;
       const sus = Math.max(0, s.H - (s.imm || 0));
       let nI = beta(i) * eff * (sus / pop) * (.9 + rnd() * .2);
-      nI = Math.min(nI, sus, Math.max(.05, eff * .17));   // logistic growth with a daily cap, so outbreaks build as an S-curve
+      nI = Math.min(nI, sus, Math.max(.05, eff * .14));   // logistic growth with a daily cap, so outbreaks build as an S-curve
       let dead = s.I * lethBase * (1 - .25 * c.rich * (s.aware ? 1 : 0));
       if (lethBase > 0 && s.I < .6) dead = s.I;
       dead = Math.min(dead, s.I);
