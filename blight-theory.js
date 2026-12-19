@@ -703,7 +703,7 @@ function finish(win, why) {
 function spawnBubble(i, kind) {
   const c = C[i], g = G;
   if (g.bubbles.length > 44) return;
-  const ang = rnd() * 6.28, r = 5 + rnd() * 12;
+  const ang = rnd() * 6.28, r = 8 + rnd() * 14;
   let val = 1;
   if (kind === 'dna') val = 2 + Math.min(5, Math.floor(Math.log10(Math.max(1, g.c[i].I)) / 1.3));
   g.bubbles.push({ i, kind, val, x: c.cx + Math.cos(ang) * r, y: c.cy + Math.sin(ang) * r * .6 + 4, age: 0, life: kind === 'cure' ? 36 : 30, ph: rnd() * 6.28 });
@@ -928,13 +928,13 @@ function drawOverlay(ctx, now, dt) {
     const x = x0 + Math.sin(now / 1500 + b.ph) * 3.5, y = y0 + Math.sin(now / 520 + b.ph * 1.7) * 2.6;
     const fade = b.age > b.life - 5 ? (b.life - b.age) / 5 : 1;
     ctx.globalAlpha = clamp(fade, .2, 1) * .85;
-    const R = 9;
+    const R = b.kind === 'dna' ? 19 : 17;
     const col = b.kind === 'dna' ? '#e9b44c' : b.kind === 'cure' ? '#4aa8d8' : '#ff5cb8';
-    ctx.fillStyle = col + '38'; ctx.beginPath(); ctx.arc(x, y, R + 3, 0, 6.28); ctx.fill();
+    ctx.fillStyle = col + '38'; ctx.beginPath(); ctx.arc(x, y, R + 5, 0, 6.28); ctx.fill();
     ctx.fillStyle = '#071017'; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.28); ctx.fill();
-    ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.stroke();
     const im = icImg(b.kind === 'dna' ? 'dna' : b.kind === 'cure' ? 'flask' : 'alert', col);
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, x - R * .62, y - R * .62, R * 1.24, R * 1.24);
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, x - R * .66, y - R * .66, R * 1.32, R * 1.32);
     ctx.globalAlpha = 1;
   }
   for (const f of floats) { const [x, y] = w2s(f.x, f.y); ctx.globalAlpha = f.a; ctx.fillStyle = '#e9b44c'; ctx.font = '700 15px "IBM Plex Mono",monospace'; ctx.fillText(f.text, x, y - 18 - (1 - f.a) * 26); ctx.globalAlpha = 1; f.a -= dt * 1.1; }
@@ -1231,7 +1231,7 @@ function howTo() {
   <h3>Goal</h3><p>Infect and kill every human before the world finishes a cure. The Thrall Worm wins by infecting everyone instead.</p>
   <h3>Get started</h3><p>Pick a pathogen and a difficulty, then tap a country to release patient zero. Small countries with ports and airports are good seeds.</p>
   <h3>Evolve</h3><p>Open <b>Disease</b> to spend DNA. <b>Transmission</b> decides how you spread. <b>Symptoms</b> add infectivity and lethality but make you visible. <b>Abilities</b> help you survive hot and cold climates, resist medicine and slow the cure.</p>
-  <h3>Collect bubbles</h3><p>Small orange <b>DNA</b> bubbles drift over infected countries. Click them, press <b>C</b> to collect all, or ignore them for half value. Rare blue <b>cure</b> bubbles set research back.</p>
+  <h3>Collect bubbles</h3><p>Orange <b>DNA</b> bubbles drift over infected countries. Click them, press <b>C</b> to collect all, or ignore them for half value. Rare blue <b>cure</b> bubbles set research back.</p>
   <h3>Watch the world</h3><p>Planes and ships carry the plague between countries. When people notice, governments close airports, ports and borders and fund the cure. Staying quiet delays that: with mild symptoms and few deaths, countries may never notice you, and cure research stays at 0%. Severe and lethal symptoms get you noticed. Each country escalates on its own: alert, hygiene and isolation, martial law, then sealed borders, airports and seaports.</p>
   <h3>Controls</h3><p>Drag to pan, scroll or pinch to zoom, click a country for details. <span class="kb">Space</span> pause, <span class="kb">1</span>/<span class="kb">2</span> speed, <span class="kb">E</span> mutation lab.</p></div>`);
 }
@@ -1318,7 +1318,7 @@ function click(x, y) {
   // bubbles first
   for (let k = G.bubbles.length - 1; k >= 0; k--) {
     const b = G.bubbles[k], [bx, by] = w2s(b.x, b.y);
-    if (Math.hypot(bx - x, by - y) < 13) { popBubble(b); return; }
+    if (Math.hypot(bx - x, by - y) < 32) { popBubble(b); return; }
   }
   const i = countryAt(x, y);
   if (i >= 0) { sel = i; $('cinfo').classList.remove('hide'); renderCinfo(); sfx.click(); }
