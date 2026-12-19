@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async()=>{
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:760}});
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file:///home/user/plague/index.html'); await p.waitForTimeout(400);
+  await p.click('#mPlay'); await p.waitForTimeout(200); await p.screenshot({path:'/tmp/u1.png'});
+  await p.click('.tcard[data-id=virus]'); await p.click('#selGo'); await p.waitForTimeout(300);
+  await p.mouse.click(880,330); await p.waitForTimeout(200); await p.click('#pickGo'); await p.waitForTimeout(300);
+  await p.click('#speed button[data-s="3"]');
+  await p.evaluate(()=>{const g=__dbg.G; g.dna=80; for(const id of ['air1','water1','cough','bird1']){g.owned.add(id)} __dbg.recalc();});
+  await p.waitForTimeout(14000);
+  await p.mouse.click(880,330); await p.waitForTimeout(300);
+  await p.screenshot({path:'/tmp/u2.png'});
+  await p.click('#evoBtn'); await p.waitForTimeout(300); await p.click('#tabs .tab[data-t=sym]'); await p.click('.trait[data-id=fever]'); await p.waitForTimeout(200);
+  await p.screenshot({path:'/tmp/u3.png'});
+  await p.click('#buyBtn'); await p.click('#evoClose');
+  await p.evaluate(()=>{const g=__dbg.G; g.cure.p=99.9; });
+  await p.waitForTimeout(500);
+  await p.evaluate(()=>{const g=__dbg.G; for(const s of g.c){s.I=0;} });
+  await p.waitForTimeout(3500); await p.screenshot({path:'/tmp/u4.png'});
+  console.log('errs',errs);
+  await b.close();
+})();

@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+(async()=>{
+  const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1280,height:780}});
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+  await p.goto('http://localhost:8123/index.html'); await p.waitForTimeout(500);
+  await p.click('#mPlay'); await p.click('.tcard[data-id=fungus]'); await p.waitForTimeout(200); await p.screenshot({path:'/tmp/v1.png'});
+  await p.click('#selGo'); await p.waitForTimeout(300); await p.mouse.move(640,330); await p.waitForTimeout(200);
+  await p.screenshot({path:'/tmp/v2.png'});
+  await p.mouse.click(1000,390); await p.click('#pickGo'); await p.waitForTimeout(300);
+  await p.click('#speed button[data-s="3"]');
+  await p.evaluate(()=>{const g=__dbg.G; g.dna=90; for(const id of ['air1','water1','cough','bird1','rash','fever']){g.owned.add(id)} __dbg.recalc();});
+  await p.waitForTimeout(26000);
+  await p.mouse.click(640,330); await p.waitForTimeout(300);
+  await p.screenshot({path:'/tmp/v3.png'});
+  await p.click('#evoBtn'); await p.waitForTimeout(200); await p.click('.trait[data-id=insect1]'); await p.waitForTimeout(200);
+  await p.screenshot({path:'/tmp/v4.png'});
+  await p.click('#tabs .tab[data-t=sym]'); await p.click('.trait[data-id=pneu]'); await p.waitForTimeout(150);
+  await p.screenshot({path:'/tmp/v5.png'});
+  console.log('errs',errs);
+  await b.close();
+})();

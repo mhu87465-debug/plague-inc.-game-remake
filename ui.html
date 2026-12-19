@@ -1,0 +1,101 @@
+<canvas id="bg"></canvas>
+<canvas id="map" class="hide"></canvas>
+
+<!-- main menu -->
+<section id="menu" class="screen">
+  <div class="col">
+    <h1>Blight<span>Theory</span></h1>
+    <div class="sub">Evolve. Spread. Outrun the cure.</div>
+    <nav>
+      <button class="btn red" id="mPlay">New game</button>
+      <button class="btn" id="mHow">How to play</button>
+      <button class="btn" id="mScores">Progress</button>
+      <button class="btn" id="mSet">Settings</button>
+    </nav>
+    <div class="foot">An original outbreak sandbox. A toy model, not a scientific one.</div>
+  </div>
+</section>
+
+<!-- pathogen select -->
+<section id="select" class="screen modal hide">
+  <div class="sheet">
+    <header><h2>Choose your pathogen</h2><button class="x" id="selClose" aria-label="Back">&#x2715;</button></header>
+    <div class="body">
+      <div class="selgrid">
+        <div class="types" id="typeList"></div>
+        <div class="tdetail" id="typeDetail"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- in-game -->
+<section id="hud" class="hide">
+  <div class="top" id="topbar">
+    <div class="t-name"><span class="disp" id="hName">Pathogen</span><span class="mono" id="hDay">DAY 0</span></div>
+    <div class="t-stats">
+      <div class="stat h"><span class="l"><span data-ic="heart"></span>Healthy</span><span class="v" id="sH">0</span></div>
+      <div class="stat i"><span class="l"><span data-ic="virus"></span>Infected</span><span class="v" id="sI">0</span></div>
+      <div class="stat d"><span class="l"><span data-ic="skull"></span>Dead</span><span class="v" id="sD">0</span></div>
+    </div>
+    <div class="t-cure">
+      <div class="row"><span class="stat"><span class="l"><span data-ic="flask"></span><span id="cureL">Cure research</span></span></span>
+        <div class="speed" id="speed">
+          <button data-s="0" aria-label="Pause, 0x" title="Pause (Space)"><span data-ic="pause"></span>0x</button>
+          <button data-s="1" aria-label="Normal speed, 1x" title="Normal (1)"><span data-ic="play"></span>1x</button>
+          <button data-s="2" aria-label="Fast, 2x" title="Fast (2)"><span data-ic="ff"></span>2x</button>
+          <button data-s="3" aria-label="Ultra, 3x" title="Ultra (3)"><span data-ic="fff"></span>3x</button>
+          <button data-s="4" aria-label="Turbo, 4x" title="Turbo (4)"><span data-ic="ffff"></span>4x</button>
+        </div>
+      </div>
+      <div class="curebar"><i id="cureFill"></i></div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+  <div class="ticker" id="ticker"><span class="tag">NEWS</span><div class="wrap"><span class="msg" id="tmsg"></span></div></div>
+
+  <div id="cinfo" class="hide"></div>
+  <div id="mutstack"></div>
+
+  <div class="bl">
+    <button id="evoBtn"><span data-ic="dna" style="font-size:1.6rem;display:flex"></span><span class="disp">Mutate</span><span class="dna"><span id="dnaN">0</span> DNA</span></button>
+    <button class="hudbtn" id="menuBtn">Menu</button>
+    <button class="hudbtn hide" id="collectBtn" title="Collect every bubble (C)"></button>
+    <button class="hudbtn ico" id="sndBtn" aria-label="Toggle sound" title="Sound (M)"></button>
+  </div>
+  <div class="br">
+    <div class="legend">
+      <span style="color:#e9b44c"><span data-ic="dna"></span>DNA</span>
+      <span style="color:#4aa8d8"><span data-ic="flask"></span>Cure setback</span>
+    </div>
+  </div>
+</section>
+
+<div id="pick" class="hide"><div class="disp">Choose patient zero</div><div class="mono">Tap a country to release the pathogen</div></div>
+<div id="pickconf" class="hide"><span class="disp" id="pickName" style="font-size:1.4rem"></span><button class="btn red sm" id="pickGo">Infect</button><button class="btn sm" id="pickNo">Cancel</button></div>
+
+<!-- evolve -->
+<section id="evo" class="modal hide">
+  <div class="sheet">
+    <header class="evohead"><h2>Mutation lab</h2><button class="btn sm" id="webAll" aria-pressed="false" title="Show every trait, including ones you have not unlocked yet">Reveal all</button><span class="dnaTotal" id="evoDna">0 DNA</span><button class="x" id="evoClose" aria-label="Close">&#x2715;</button></header>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-t="trans"><span data-ic="trans"></span>Transmission</button>
+      <button class="tab" role="tab" data-t="sym"><span data-ic="sym"></span>Symptoms</button>
+      <button class="tab" role="tab" data-t="abil"><span data-ic="abil"></span>Abilities</button>
+    </div>
+    <div class="evogrid">
+      <div class="traits" id="traits"></div>
+      <aside class="side" id="side"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- end -->
+<section id="end" class="modal hide"><div class="sheet"><div class="body" id="endBody"></div></div></section>
+
+<!-- info modals -->
+<section id="info" class="modal hide"><div class="sheet" style="width:min(760px,100%)"><header><h2 id="infoT"></h2><button class="x" id="infoX" aria-label="Close">&#x2715;</button></header><div class="body" id="infoB"></div></div></section>
+
+<div id="tip" class="hide"></div>
+<div id="zoom" class="hide"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit world"><span data-ic="globe"></span></button></div>
+<div id="toast" class="hide"></div>
