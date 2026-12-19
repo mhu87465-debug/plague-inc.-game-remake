@@ -5,6 +5,11 @@
 
 An original real-time pandemic strategy game. Plain HTML/CSS/JS, no build step, no dependencies.
 
+## Quickest option: one file, no GitHub or CDN
+
+`blight-theory-single.html` is the whole game in one file (styles, markup, code and map data inline). Open it in a browser, or in Google Sites choose Insert > Embed > **Embed code**, paste the entire file, Next, Insert, then resize the block. Regenerate it with `node build/single.js`.
+
+
 ## Folder layout (repo root)
 
 ```
