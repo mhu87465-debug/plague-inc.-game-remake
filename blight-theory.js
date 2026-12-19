@@ -1218,7 +1218,8 @@ function showEnd(win, why) {
   else { big = 'Plague extinct'; sub = `${g.name} burned out before it could finish the job.`; }
   $('endBody').innerHTML = `<h2 class="big ${win ? 'win' : ''}">${big}</h2><p class="sub">${sub}</p>
   <dl><dt>Days survived</dt><dd>${g.day}</dd><dt>Total infected</dt><dd>${fmt(g.totalInf)}</dd><dt>Total dead</dt><dd>${fmt(g.stats.D)}</dd><dt>Countries infected</dt><dd>${g.maxCountries + 1} / ${C.length}</dd><dt>Cure progress</dt><dd>${Math.floor(g.cure.p)}%</dd><dt>DNA earned</dt><dd>${g.dnaGot}</dd><dt>Traits evolved</dt><dd>${g.owned.size}</dd></dl>
-  <div class="row"><button class="btn red" id="eRetry">Retry pathogen</button><button class="btn" id="eAgain">Switch pathogen</button><button class="btn" id="eMenu">Main menu</button></div>`;
+  <div class="row"><button class="btn red" id="eRetry">Retry pathogen</button><button class="btn" id="eAgain">Switch pathogen</button><button class="btn" id="eMenu">Main menu</button><button class="btn" id="eHome">Homepage</button></div>`;
+  $('eHome').onclick = goHome;
   show('end', true);
   $('eRetry').onclick = () => { show('end', false); startPick(setup.name); };
   $('eAgain').onclick = () => { show('end', false); show('hud', false); G = null; show('zoom', false); openSelect(); show('map', false); show('bg', true); };
@@ -1246,7 +1247,8 @@ function settingsUI() {
 function pauseMenu() {
   if (mode !== 'play') return;
   const was = paused; paused = true; updateHud();
-  openInfo('Paused', `<div class="pausemenu"><button class="btn red" id="pmRes">Resume</button><button class="btn" id="pmSet">Settings</button><button class="btn" id="pmQuit">Abandon outbreak</button></div>`);
+  openInfo('Paused', `<div class="pausemenu"><button class="btn red" id="pmRes">Resume</button><button class="btn" id="pmSet">Settings</button><button class="btn" id="pmQuit">Abandon outbreak</button><button class="btn" id="pmHome">Return to homepage</button></div>`);
+  $('pmHome').onclick = goHome;
   $('pmRes').onclick = () => { show('info', false); paused = was; G._wasPaused = undefined; updateHud(); };
   $('pmSet').onclick = settingsUI;
   $('pmQuit').onclick = () => { show('info', false); G._wasPaused = undefined; toMenu(); };
@@ -1340,6 +1342,12 @@ addEventListener('keydown', e => {
 
 /* wiring */
 $('mPlay').onclick = () => { sfx.click(); openSelect(); };
+const HOME_URL = 'https://sites.google.com/view/idkw23232/home';
+function goHome() {
+  try { window.top.location.href = HOME_URL; return; } catch (e) {}
+  const w = window.open(HOME_URL, '_top'); if (!w) window.location.href = HOME_URL;
+}
+$('mHome').onclick = goHome;
 $('mHow').onclick = howTo; $('mScores').onclick = scores; $('mSet').onclick = settingsUI;
 $('infoX').onclick = () => { show('info', false); if (mode === 'play' && G && G._wasPaused !== undefined) { paused = G._wasPaused; G._wasPaused = undefined; updateHud(); } };
 $('selClose').onclick = () => { show('select', false); show('menu', true); mode = 'menu'; };

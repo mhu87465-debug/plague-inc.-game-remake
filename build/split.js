@@ -74,7 +74,7 @@ fs.writeFileSync(path.join(out, 'index.html'), `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Blight Theory</title>
 <meta name="claude:search" content="${search}">
 </head>

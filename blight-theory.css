@@ -22,6 +22,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--bile);outline-offset:2px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #map{touch-action:none;cursor:grab}
+/* iPad / touch */
+html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,.btn{-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){.btn{min-height:44px}}
 #map.pick{cursor:crosshair}
 .hide{display:none!important}
 .disp{font-family:var(--display);font-weight:800;letter-spacing:.02em;text-transform:uppercase}
